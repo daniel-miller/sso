@@ -1,0 +1,42 @@
+{
+  "Release": {
+    "Environment": "work"
+  },
+  "Bump": {
+    "Enabled": false
+  },
+  "Sso": {
+    "Saml": {
+      "ServiceProviderUrlTemplate": "https://sso.example.com/saml/{company}",
+      "IdentityProviderMetadataPathTemplate": "Idp/{company}/idp-metadata.xml",
+      "ServiceProviderUrls": [
+        { "Company": "contoso", "Url": "https://old-sso.example.com/saml/contoso" },
+        { "Company": "fabrikam", "Url": "" }
+      ]
+    },
+    "Tickets": {
+      "LifetimeSeconds": 60
+    },
+    "DefaultReturnUrl": "https://test.example.com/api/auth/ticket",
+    "Audiences": [
+      {
+        "Handle": "test",
+        "ReturnUrlPrefix": "https://test.example.com/api/auth/ticket",
+        "ClientSecret": "test-audience-secret"
+      }
+    ]
+  },
+  "Serilog": {
+    "MinimumLevel": {
+      "Default": "Warning"
+    },
+    "WriteTo": [
+      {
+        "Name": "File",
+        "Args": {
+          "path": "tmp/test-logs/serilog-.log"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+# Build output
+bin/
+obj/
+dist/
+
+# Local secrets / env overrides. Anything .work.json is a local file.
+**/appsettings.work.json
+**/appsettings.*.work.json
+
+# Per-developer launch profiles
+**/Properties/launchSettings.json
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Runtime
+tmp/
+*.log
+
+# AI agent settings
+.claude/

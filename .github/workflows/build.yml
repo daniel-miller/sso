@@ -1,0 +1,59 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "config/**"
+      - "sso.sln"
+      - "global.json"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "config/**"
+      - "sso.sln"
+      - "global.json"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: daniel-miller/sso
+
+    steps:
+      # Sso.Api references Bump.Sdk by relative path (../../../bump), so both repos are
+      # checked out side by side, as they are in a local clone.
+      - uses: actions/checkout@v4
+        with:
+          path: daniel-miller/sso
+
+      - uses: actions/checkout@v4
+        with:
+          repository: daniel-miller/bump
+          path: daniel-miller/bump
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: daniel-miller/sso/global.json
+
+      - name: Restore
+        run: dotnet restore sso.sln
+
+      - name: Build
+        run: dotnet build sso.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test sso.sln --configuration Release --no-build

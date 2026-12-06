@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.8" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <!--
+    ITfoxtec depends on the System.Security.Cryptography.Xml and .Pkcs packages at 10.0.0,
+    which have known vulnerabilities. Sso.Api uses the Web SDK, so restore leaves those
+    packages out and the app takes both libraries from the ASP.NET Core runtime. This
+    project uses the plain SDK, and without this reference it would restore the 10.0.0
+    packages and test against a copy the app never loads.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Sso.Api\Sso.Api.csproj" />
+  </ItemGroup>
+
+  <!--
+    Sso.Api reads appsettings.json and appsettings.work.json from its own
+    directory, eagerly, before the host is built - which is right for an app that
+    should refuse to start on bad configuration, and means WebApplicationFactory
+    overrides arrive too late to matter.
+
+    The consequence is that a developer's local config/appsettings.work.json
+    is copied into this project's output through the project reference, and the
+    tests then run against whatever secrets and audiences that file happens to
+    hold. It passed here and would have failed on any machine without the file,
+    which is the worst version of that bug.
+
+    So the output's work file is replaced with a fixed one. Delete first, because
+    the incoming copy and this target both write the same path.
+  -->
+  <Target Name="UseDeterministicTestConfig" AfterTargets="Build;_CopyFilesMarkedCopyLocal">
+    <Delete Files="$(OutDir)appsettings.work.json" />
+    <Copy SourceFiles="testsettings.json" DestinationFiles="$(OutDir)appsettings.work.json" />
+  </Target>
+
+  <ItemGroup>
+    <None Include="testsettings.json" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
+</Project>
