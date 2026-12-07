@@ -1,5 +1,5 @@
 # The deployments build.ps1 can deploy to, one entry per broker. Copy this file outside
-# the repo, fill it in, and pass its path as -DeploymentsPath. It names servers and
+# the repo, complete it, and pass its path as -DeploymentsPath. It names servers and
 # Octopus projects, which is why the real one is not committed.
 #
 # An entry's name is what -Octopus takes.

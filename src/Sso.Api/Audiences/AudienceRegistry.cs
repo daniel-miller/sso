@@ -37,7 +37,7 @@ namespace Sso.Api.Audiences
                 // and a deployment can name an environment before it has a prefix and a
                 // secret for it. Skipping it matters because one broker serves several
                 // environments: throwing on an environment nobody has configured yet
-                // would refuse to start and take SAML down for the ones that work.
+                // would refuse to start and take down SAML for the ones that work.
                 //
                 // Half-configured still throws below, and must. A prefix without a
                 // secret is an allowlist entry that anyone can redeem against.

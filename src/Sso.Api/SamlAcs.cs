@@ -16,8 +16,8 @@ namespace Sso.Api
     {
         // POST /saml/{company}/acs
         //
-        // The broker sets no session cookie here. It issues a ticket and hands the
-        // browser back to the environment that started the sign-in, which then mints
+        // The broker sets no session cookie here. It issues a ticket and returns the
+        // browser to the environment that started the sign-in, which then mints
         // its own cookie with its own secret under its own name.
         public static IResult Handle(
             HttpContext context,

@@ -13,7 +13,7 @@ it. Until they do, nobody can sign in to the new environment.
 
 This repo is a SAML broker that removes the problem. The company registers the broker once, at a
 fixed address such as `https://sso.example.com/saml/contoso`. Each environment sends people to
-the broker to sign in, and the broker sends them back with a short-lived ticket, which the
+the broker to sign in, and the broker returns them with a short-lived ticket, which the
 environment exchanges for the person's identity. Environments can then come and go without any
 change in Entra.
 
@@ -33,8 +33,8 @@ and the test environment is the audience `test`, with the prefix
    ```
 
    `contoso` is the company's handle, the name the broker files its metadata under. `return` is
-   the address the test environment wants the person back at. It is shown unencoded here; the
-   environment URL-encodes it.
+   the address in the test environment that the person should come back to. It is shown
+   unencoded here; the environment URL-encodes it.
 
 2. **The broker checks the return address.** The address sits under the `test` audience's
    prefix: it has the same scheme, host and port, and a path at or below the prefix's path. An
@@ -49,7 +49,7 @@ and the test environment is the audience `test`, with the prefix
 3. **The person signs in at Contoso.** This is the Microsoft sign-in page they use for Outlook
    and Teams, with their password and MFA. The broker never sees the password.
 
-4. **Entra vouches for the person.** Entra sends the browser back to the broker with a signed
+4. **Entra vouches for the person.** Entra returns the browser to the broker with a signed
    assertion, which is SAML's statement of who the person is, as a form posted to the broker's
    assertion consumer service:
 
@@ -129,7 +129,7 @@ Continuing the example above:
    SAML logout request for that `nameId`. If Contoso's metadata names no sign-out page, the
    broker skips Entra and sends the browser straight to the return address.
 
-3. **Entra ends its session and sends the browser back.** Entra sends the browser to the Logout
+3. **Entra ends its session and returns the browser.** Entra sends the browser to the Logout
    URL in Contoso's Entra application, so this step reaches the broker only when Contoso has
    registered the broker's `logout-complete` address there:
 
@@ -372,8 +372,9 @@ These shaped the broker, and still hold.
 - **No user directory.** The broker vouches for an identity and stops there. Membership and
   authorization stay in each application.
 - **One broker per set of companies.** A broker lets people from every company it serves get a
-  ticket for every audience it serves. To keep one company's people out of another's
-  applications, give them separate brokers, each with only its own companies' metadata.
+  ticket for every audience it serves. So that one company's people cannot reach another
+  company's applications, serve the two from separate brokers, each holding only its own
+  companies' metadata.
 - **All or nothing.** If the broker is down, SSO is down for every audience it serves. No
   fallback is built for that; password sign-in, where an application has it, does not involve
   the broker.

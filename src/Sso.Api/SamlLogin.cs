@@ -9,7 +9,7 @@ namespace Sso.Api
     {
         // GET /saml/{company}/login?return=https://test.example.com/api/auth/ticket
         //
-        // The environment sends the user here with the URL it wants them back at.
+        // The environment sends the user here with the URL it wants them to return to.
         // That URL is checked against the allowlist before an AuthnRequest is built,
         // not after the assertion comes back - a request that would have nowhere
         // legitimate to return to should never reach the IdP at all.

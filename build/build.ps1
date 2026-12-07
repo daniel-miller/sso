@@ -17,7 +17,7 @@
 [CmdletBinding()]
 param(
     # The deployments to deploy to, by their names in the deployments file. Several may be
-    # given. Leave it out to build the package and stop.
+    # given. Omit it to build the package and stop.
     [string[]] $Octopus,
 
     # The deployments file. It names the servers and Octopus projects the brokers run on,

@@ -102,8 +102,8 @@ if (string.IsNullOrWhiteSpace(bumpOptions.Environment))
     bumpOptions.Environment = environmentLabel;
 
 // The SDK no-ops on a missing endpoint rather than throwing, so without this a
-// deployment whose settings left the Bump address out would boot green and report
-// nothing. Turning reporting off is a deliberate Bump:Enabled=false.
+// deployment whose settings omitted the Bump address would boot green and report
+// nothing. Turning off reporting is a deliberate Bump:Enabled=false.
 if (bumpOptions.Enabled)
 {
     if (string.IsNullOrWhiteSpace(bumpOptions.Api.Hosting.BaseUrl))
