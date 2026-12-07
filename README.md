@@ -1,15 +1,15 @@
 # sso
 
-When a company signs its people in to your application with SAML, its administrator registers
-your application as an enterprise application in Entra, the company's identity provider. The
-registration holds two addresses for your application: an Identifier, which Entra uses to
-recognize it, and a Reply URL, where Entra sends each person after they sign in.
+When people at a company sign in to your application with SAML, the company's administrator
+registers your application as an enterprise application in Entra, the company's identity
+provider. The registration holds two addresses for your application: an Identifier, which Entra
+uses to recognize it, and a Reply URL, where Entra sends each person after they sign in.
 
 Each environment of your application, such as test and live, runs at its own address. If the
 company registered those addresses directly, each environment would need its own entry in the
 company's Entra, and every new environment would mean another change there. That change happens
 in the company's own Entra tenant, not in yours, so only the company's administrator can make
-it. Until they do, the new environment cannot sign anyone in.
+it. Until they do, nobody can sign in to the new environment.
 
 This repo is a SAML broker that removes the problem. The company registers the broker once, at a
 fixed address such as `https://sso.example.com/saml/contoso`. Each environment sends people to
@@ -104,8 +104,8 @@ and the test environment is the audience `test`, with the prefix
    wrong `X-Audience` or `X-Api-Key` fails with 401.
 
 7. **The environment decides.** The test environment checks the person against its own records
-   for Contoso, and if they belong, signs them in with its own session cookie. The broker sets
-   no cookie and keeps no session, so its part in the sign-in ends at step 6.
+   for Contoso, and if they belong, starts a session for them under its own cookie. The broker
+   sets no cookie and keeps no session, so its part in the sign-in ends at step 6.
 
 ## How a sign-out works
 
@@ -189,7 +189,7 @@ broker refuses to start while a required value is missing.
 | `Sso:Audiences:<n>:Handle` | The audience's handle, such as `test`, which its environment sends as `X-Audience`. Letters, digits and hyphens |
 | `Sso:Audiences:<n>:ReturnUrlPrefix` | The audience's allowlist entry, an absolute https URL. Every return address for the audience must sit under it |
 | `Sso:Audiences:<n>:ClientSecret` | What the environment sends as `X-Api-Key` to redeem a ticket |
-| `Bump:*` | Problem reports to [Bump](https://github.com/daniel-miller/bump), which collects the broker's errors and emails each new one. `Bump:Enabled` false turns reporting off. While it is true, `Bump:Api:Hosting:BaseUrl`, `Bump:Api:Hosting:ClientSecret` and `Bump:AppHandle` are required |
+| `Bump:*` | Problem reports to [Bump](https://github.com/daniel-miller/bump), which collects the broker's errors and emails each new one. Setting `Bump:Enabled` to false turns off reporting. While it is true, `Bump:Api:Hosting:BaseUrl`, `Bump:Api:Hosting:ClientSecret` and `Bump:AppHandle` are required |
 | `Serilog:WriteTo:0:Args:path` | The log file. A deployment gives an absolute path |
 
 ### Why the audiences are numbered slots
@@ -368,7 +368,7 @@ These shaped the broker, and still hold.
   broker needs no database. A second instance behind a load balancer would issue a ticket in
   one process and be asked to redeem it in the other, and sign-in would fail intermittently.
 - **Sign-out is scoped.** The broker ends the Entra session, and each environment clears its
-  own cookie. Signing out of test does not sign you out of live.
+  own cookie. Signing out of test does not end your session on live.
 - **No user directory.** The broker vouches for an identity and stops there. Membership and
   authorization stay in each application.
 - **One broker per set of companies.** A broker lets people from every company it serves get a
