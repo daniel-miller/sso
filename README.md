@@ -6,9 +6,10 @@ registration holds two addresses for your application: an Identifier, which Entr
 recognize it, and a Reply URL, where Entra sends each person after they sign in.
 
 Each environment of your application, such as test and live, runs at its own address. If the
-company registered those addresses directly, every new environment would need a change to the
-registration. The registration lives in the company's tenant, not yours, so only the company's
-administrator can make that change. Until they do, the new environment cannot sign anyone in.
+company registered those addresses directly, each environment would need its own entry in the
+company's Entra, and every new environment would mean another change there. That change happens
+in the company's own Entra tenant, not in yours, so only the company's administrator can make
+it. Until they do, the new environment cannot sign anyone in.
 
 This repo is a SAML broker that removes the problem. The company registers the broker once, at a
 fixed address such as `https://sso.example.com/saml/contoso`. Each environment sends people to
